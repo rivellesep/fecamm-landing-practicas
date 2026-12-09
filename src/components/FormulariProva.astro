@@ -1,0 +1,34 @@
+---
+// Test form: nothing is sent or stored (exercise rule: no real submissions).
+// method="dialog" outside a <dialog> does nothing, so even without JavaScript no data leaves the page
+// and nothing ends up in the URL. With JavaScript the visitor sees a confirmation message.
+interface Props {
+  id: string;
+  boto: string;
+  missatge: string;
+}
+const { id, boto, missatge } = Astro.props;
+---
+
+<form class="formulari formulari-prova" id={id} method="dialog">
+  <slot />
+  <div>
+    <button class="boto boto-nit" type="submit">{boto}</button>
+  </div>
+  <p class="ajuda">Formulari de prova: no s'envia ni es desa cap dada.</p>
+  <p class="missatge-form" role="status" hidden>{missatge}</p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.formulari-prova').forEach((form) => {
+    const missatge = form.querySelector<HTMLElement>('.missatge-form');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      form.reset();
+      if (missatge) {
+        missatge.hidden = false;
+        missatge.focus?.();
+      }
+    });
+  });
+</script>

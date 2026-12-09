@@ -1,0 +1,352 @@
+/* Colours taken from the public FECAMM logo, as a reference only (exercise rule).
+   Text colours were picked for WCAG AA contrast on white: the bright logo turquoise (#19b6c1)
+   is only used for decoration, never for text. */
+:root {
+  --nit: #13275c;
+  --turquesa: #19b6c1;
+  --turquesa-fosc: #00707a;
+  --blau: #2f5fc4;
+  --text: #0b1020;
+  --text-suau: #3a4256;
+  --fons-suau: #eef7f8;
+  --linia: #c9d3e0;
+  --radi: 1.1rem;
+  --amplada: 72rem;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Sticky header: keep section titles visible after jumping to an anchor */
+  scroll-padding-top: 9rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: #fff;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  color: var(--nit);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+  margin: 0 0 1rem;
+}
+
+h3 {
+  font-size: 1.35rem;
+  margin: 0 0 0.5rem;
+}
+
+p {
+  max-width: 68ch;
+}
+
+a {
+  color: var(--blau);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--nit);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blau);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.contenidor {
+  width: min(100% - 2rem, var(--amplada));
+  margin-inline: auto;
+}
+
+.salta {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--nit);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 0.5rem;
+}
+
+.salta:focus {
+  top: 1rem;
+}
+
+.visualment-amagat {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Sections */
+.seccio {
+  padding-block: clamp(3rem, 7vw, 5rem);
+}
+
+.seccio-suau {
+  background: var(--fons-suau);
+}
+
+.seccio-fosca {
+  background: var(--nit);
+  color: #fff;
+}
+
+.seccio-fosca h2,
+.seccio-fosca h3 {
+  color: #fff;
+}
+
+.seccio-fosca a:not(.boto) {
+  color: #fff;
+}
+
+.seccio-fosca :focus-visible {
+  outline-color: #fff;
+}
+
+.entradeta {
+  font-size: 1.25rem;
+  color: var(--text-suau);
+  margin-top: 0;
+}
+
+.seccio-fosca .entradeta {
+  color: #e3e9f5;
+}
+
+.crida-final {
+  margin-top: 2rem;
+}
+
+/* Buttons */
+.boto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.boto-petit {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+}
+
+.boto-nit {
+  background: var(--nit);
+  color: #fff;
+}
+
+.boto-nit:hover {
+  background: #0a173b;
+  color: #fff;
+}
+
+.boto-turquesa {
+  background: var(--turquesa-fosc);
+  color: #fff;
+}
+
+.boto-turquesa:hover {
+  background: #005158;
+  color: #fff;
+}
+
+.boto-blanc {
+  background: #fff;
+  color: var(--nit);
+}
+
+.boto-blanc:hover {
+  background: var(--fons-suau);
+  color: var(--nit);
+}
+
+.boto-vora {
+  background: transparent;
+  border-color: currentColor;
+  color: var(--nit);
+}
+
+.boto-vora:hover {
+  background: var(--nit);
+  color: #fff;
+}
+
+.boto[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Cards */
+.graella {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  .graella-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  .graella-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.targeta {
+  padding: 1.5rem;
+  border-radius: var(--radi);
+  background: #fff;
+  border: 2px solid var(--linia);
+}
+
+.targeta > :last-child {
+  margin-bottom: 0;
+}
+
+.etiqueta {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--turquesa-fosc);
+}
+
+/* Forms */
+.formulari {
+  display: grid;
+  gap: 1rem;
+  max-width: 38rem;
+}
+
+.camp {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.camp label,
+.camp legend {
+  font-weight: 700;
+}
+
+.camp input,
+.camp select,
+.camp textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 0.8rem;
+  border: 2px solid var(--text-suau);
+  border-radius: 0.6rem;
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+}
+
+.camp textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.camp-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.camp-check input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.2rem;
+  flex: none;
+}
+
+.ajuda {
+  font-size: 0.95rem;
+  color: var(--text-suau);
+  margin: 0;
+}
+
+.missatge-form {
+  padding: 0.9rem 1rem;
+  border-radius: 0.6rem;
+  background: #e6f6ec;
+  border: 2px solid #1d6b3a;
+  color: #0f3d20;
+  font-weight: 700;
+}
+
+.missatge-form[hidden] {
+  display: none;
+}
+
+/* Long text (legal pages and project sheets) */
+.prosa {
+  max-width: 46rem;
+}
+
+.prosa ul {
+  padding-left: 1.2rem;
+}
+
+.prosa li {
+  margin-bottom: 0.4rem;
+}

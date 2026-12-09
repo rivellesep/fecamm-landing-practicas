@@ -1,0 +1,30 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const pagines = await getCollection('legal');
+  return pagines.map((p) => ({ params: { legal: p.id }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+
+<Base title={p.data.titol} description={p.data.intro}>
+  <article class="seccio">
+    <div class="contenidor prosa">
+      <p><a href="/">← Inici</a></p>
+      <h1>{p.data.titol}</h1>
+      <p class="entradeta">{p.data.intro}</p>
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    margin: 0 0 1rem;
+  }
+</style>

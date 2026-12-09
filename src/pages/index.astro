@@ -1,0 +1,705 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import VideoCentral from '../components/VideoCentral.astro';
+import Pendent from '../components/Pendent.astro';
+import Icona from '../components/Icona.astro';
+import FormulariProva from '../components/FormulariProva.astro';
+import XatPreguntes from '../components/XatPreguntes.astro';
+import { NOM, SIGLA, web, dataLlarga } from '../lib/web';
+
+const temes = (await getCollection('temes')).sort((a, b) => a.data.ordre - b.data.ordre);
+const projectes = (await getCollection('projectes')).sort((a, b) => a.data.numero - b.data.numero);
+const campanyes = (await getCollection('campanyes')).filter((c) => c.data.activa).sort((a, b) => a.data.ordre - b.data.ordre);
+
+// Briefing, section 3: only what is confirmed is published
+const totaPresencia = await getCollection('presencia');
+const presencia = totaPresencia
+  .filter((p) => p.data.estat === 'fet')
+  .sort((a, b) => (b.data.data?.getTime() ?? 0) - (a.data.data?.getTime() ?? 0));
+const presenciaNoPublicada = totaPresencia.length - presencia.length;
+
+const avui = new Date();
+const agenda = (await getCollection('agenda')).filter((a) => !a.data.oculta);
+const properes = agenda
+  .filter((a) => a.data.tipus === 'activitat' && (!a.data.data || a.data.data >= avui))
+  .sort((a, b) => (a.data.data?.getTime() ?? Infinity) - (b.data.data?.getTime() ?? Infinity));
+const recents = agenda
+  .filter((a) => a.data.data && a.data.data < avui)
+  .sort((a, b) => b.data.data!.getTime() - a.data.data!.getTime());
+
+const projectesConfirmats = projectes.filter((p) => !p.data.pendent).length;
+---
+
+<Base>
+  <!-- 1. Capçalera i entrada -->
+  <section id="inici" class="inici" aria-labelledby="titol-principal">
+    <div class="contenidor">
+      <p class="etiqueta">{SIGLA} · Catalunya</p>
+      <h1 id="titol-principal">{NOM}</h1>
+      <p class="missatge">{web.missatge}</p>
+      <div class="inici-crides">
+        <a class="boto boto-nit" href="#participa">Fes-te soci/a</a>
+        <a class="boto boto-turquesa" href="#donacions">Dona</a>
+      </div>
+      <nav class="temes-rapids" aria-label="Els nostres temes">
+        <span>Els nostres temes:</span>
+        <ul role="list">
+          {temes.map((t) => <li><a href={`#tema-${t.id}`}>{t.data.titol}</a></li>)}
+        </ul>
+      </nav>
+      <VideoCentral />
+    </div>
+  </section>
+
+  <div class="xifres">
+    <dl class="contenidor">
+      <div><dt>malalties minoritàries</dt><dd>11.500+</dd></div>
+      <div><dt>projectes</dt><dd>20</dd></div>
+      <div><dt>entitats federades</dt><dd>{web.entitatsFederades || <Pendent />}</dd></div>
+    </dl>
+  </div>
+
+  <!-- 2. Qui som -->
+  <section id="qui-som" class="seccio" aria-labelledby="t-qui-som">
+    <div class="contenidor dues-columnes">
+      <div>
+        <h2 id="t-qui-som">Qui som</h2>
+        <p class="entradeta">
+          {web.missio}
+          {web.missioProvisional && <> <Pendent text="text per validar" /></>}
+        </p>
+        <a class="boto boto-nit crida-final" href="#participa">Federa't amb nosaltres</a>
+      </div>
+      <div class="graella">
+        <div class="targeta">
+          <h3>Entitats federades</h3>
+          <p>{web.entitatsFederades ? `${web.entitatsFederades} entitats.` : <Pendent text="llista i nombre d'entitats" />}</p>
+        </div>
+        <div class="targeta">
+          <h3>Governança i transparència</h3>
+          <ul class="llista-docs">
+            <li>Estatuts <Pendent /></li>
+            <li>Memòries <Pendent /></li>
+            <li>Comptes <Pendent /></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Els temes forts -->
+  <section id="temes" class="seccio seccio-suau" aria-labelledby="t-temes">
+    <div class="contenidor">
+      <h2 id="t-temes">Els temes que ens defineixen</h2>
+      <div class="graella graella-3">
+        {
+          temes.map((t) => (
+            <article id={`tema-${t.id}`} class={`tema tema-${t.data.color}`}>
+              <h3>{t.data.titol}</h3>
+              {t.data.titolPerValidar && <p><Pendent text="títol per validar" /></p>}
+              <p>{t.data.resum}</p>
+              <a class="boto boto-blanc" href={t.data.enllac}>{t.data.crida}</a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Presència i incidència institucional (briefing, section 3) -->
+  <section id="presencia" class="seccio" aria-labelledby="t-presencia">
+    <div class="contenidor">
+      <h2 id="t-presencia">Presència i incidència institucional</h2>
+      <p class="entradeta">On ha estat la federació. Només hi surten els actes confirmats, amb la seva font.</p>
+      <div class="taula-marc" tabindex="0" role="region" aria-labelledby="t-presencia">
+        <table>
+          <thead>
+            <tr><th scope="col">Institució o lloc</th><th scope="col">Activitat</th><th scope="col">Data</th><th scope="col">Estat</th><th scope="col">Font</th></tr>
+          </thead>
+          <tbody>
+            {
+              presencia.map((p) => (
+                <tr>
+                  <th scope="row">{p.data.institucio}</th>
+                  <td data-etiqueta="Activitat">{p.data.activitat}</td>
+                  <td data-etiqueta="Data">{p.data.data ? dataLlarga(p.data.data) : '—'}</td>
+                  <td data-etiqueta="Estat"><span class="estat">Fet</span></td>
+                  <td data-etiqueta="Font">{p.data.enllacFont ? <a href={p.data.enllacFont} rel="noopener">{p.data.font}</a> : p.data.font}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="ajuda nota-presencia">
+        {presenciaNoPublicada} participacions més (previstes o indicades de paraula) no es mostren fins que se'n confirmi la data i l'acte.
+        Mapa institucional de Catalunya i Europa: <Pendent />
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. Els 20 projectes -->
+  <section id="projectes" class="seccio seccio-suau" aria-labelledby="t-projectes">
+    <div class="contenidor">
+      <h2 id="t-projectes">Els 20 projectes</h2>
+      <p class="entradeta">
+        Cada targeta porta a la fitxa del projecte. De moment, {projectesConfirmats} dels 20 tenen el títol confirmat.
+      </p>
+      <ul class="projectes" role="list">
+        {
+          projectes.map((p) => (
+            <li>
+              <a class:list={['projecte', { 'projecte-pendent': p.data.pendent }]} href={`/projectes/${p.id}/`}>
+                <Icona nom={p.data.icona} />
+                <span class="projecte-num">{String(p.data.numero).padStart(2, '0')}</span>
+                <span class="projecte-titol">{p.data.titol}</span>
+                {p.data.pendent && <Pendent />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="boto boto-turquesa crida-final" href="#donacions">Dona als projectes</a>
+    </div>
+  </section>
+
+  <!-- 5. Acció -->
+  <section id="accio" class="seccio" aria-labelledby="t-accio">
+    <div class="contenidor">
+      <h2 id="t-accio">Acció: campanyes actives</h2>
+      <p class="entradeta">Comparteix-les. Cada vegada que algú en parla, una malaltia minoritària es fa més visible.</p>
+      <div class="graella graella-3">
+        {
+          campanyes.map((c) => (
+            <article class="targeta campanya">
+              <h3>{c.data.titol}</h3>
+              <p>{c.data.resum}</p>
+              {c.data.pendent && <p><Pendent text="text i materials de la campanya" /></p>}
+              <div class="campanya-accions">
+                {c.data.enllac && <a href={c.data.enllac} rel="noopener">{c.data.textEnllac ?? 'Més informació'}</a>}
+                <button type="button" class="boto boto-petit boto-vora comparteix" data-titol={c.data.titol} hidden>
+                  Comparteix
+                </button>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <p class="missatge-form comparteix-ok" role="status" hidden>Enllaç copiat. Ja el pots enganxar al WhatsApp o a les xarxes.</p>
+    </div>
+  </section>
+
+  <!-- 6. Participa -->
+  <section id="participa" class="seccio seccio-fosca" aria-labelledby="t-participa">
+    <div class="contenidor dues-columnes">
+      <div>
+        <h2 id="t-participa">Participa</h2>
+        <p class="entradeta">
+          Federar-se vol dir estar connectat i compartir els serveis de la federació, sense cap obligació. Ho poden fer persones,
+          empreses i associacions.
+        </p>
+        <p>Quota simbòlica: {web.quota || <Pendent text="import per confirmar amb Tresoreria" />}</p>
+        <ul class="maneres" role="list">
+          <li><strong>Fes-te soci/a</strong> amb el formulari.</li>
+          <li><strong>Fes un donatiu</strong> als projectes o a la federació. <a href="#donacions">Com donar</a></li>
+          <li><strong>Empreses:</strong> col·laboreu amb un projecte. <a href="#contacte">Parlem-ne</a></li>
+        </ul>
+      </div>
+      <div class="targeta targeta-form">
+        <h3>Fes-te soci/a</h3>
+        <FormulariProva id="form-soci" boto="Vull federar-me" missatge="Gràcies! Aquest formulari és de prova: no s'ha enviat cap dada.">
+          <div class="camp">
+            <label for="soci-nom">Nom i cognoms o nom de l'entitat</label>
+            <input id="soci-nom" name="nom" type="text" autocomplete="name" required />
+          </div>
+          <div class="camp">
+            <label for="soci-correu">Correu electrònic</label>
+            <input id="soci-correu" name="correu" type="email" autocomplete="email" required />
+          </div>
+          <div class="camp">
+            <label for="soci-tipus">Em federo com a</label>
+            <select id="soci-tipus" name="tipus" required>
+              <option value="persona">Persona</option>
+              <option value="associacio">Associació</option>
+              <option value="empresa">Empresa</option>
+            </select>
+          </div>
+          <div class="camp-check">
+            <input id="soci-privacitat" name="privacitat" type="checkbox" required />
+            <label for="soci-privacitat">He llegit la <a href="/privacitat/">política de privacitat</a>.</label>
+          </div>
+        </FormulariProva>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Donacions -->
+  <section id="donacions" class="seccio" aria-labelledby="t-donacions">
+    <div class="contenidor">
+      <h2 id="t-donacions">Donacions</h2>
+      <p class="entradeta">Pots donar als 20 projectes o a la federació. Indica en el concepte a quin projecte vols donar.</p>
+      <div class="graella graella-2">
+        <div class="targeta">
+          <h3>Bizum</h3>
+          <p>{web.bizum || <Pendent text="codi Bizum per reconfirmar amb Tresoreria" />}</p>
+        </div>
+        <div class="targeta">
+          <h3>Transferència bancària</h3>
+          <p>{web.iban || <Pendent text="IBAN per reconfirmar amb Tresoreria" />}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Actualitat i agenda -->
+  <section id="agenda" class="seccio seccio-suau" aria-labelledby="t-agenda">
+    <div class="contenidor dues-columnes">
+      <div>
+        <h2 id="t-agenda">Actualitat i agenda</h2>
+        <h3>Properes activitats</h3>
+        <ul class="agenda" role="list">
+          {
+            properes.map((a) => (
+              <li class="targeta">
+                <p class="agenda-data">{a.data.data ? dataLlarga(a.data.data) : 'Data per confirmar'}</p>
+                <h4>{a.data.titol}</h4>
+                <p>{a.data.resum}</p>
+                {a.data.font && <a href={a.data.font} rel="noopener">{a.data.textFont ?? 'Més informació'}</a>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h3 class="sense-h2">Què hem fet</h3>
+        <ul class="agenda" role="list">
+          {
+            recents.map((a) => (
+              <li class="targeta">
+                <p class="agenda-data">
+                  {dataLlarga(a.data.data!)}
+                  {a.data.lloc && ` · ${a.data.lloc}`}
+                </p>
+                <h4>{a.data.titol}</h4>
+                <p>{a.data.resum}</p>
+                {a.data.font && <a href={a.data.font} rel="noopener">{a.data.textFont ?? 'Més informació'}</a>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Xarxes i comunitats -->
+  <section id="xarxes" class="seccio" aria-labelledby="t-xarxes">
+    <div class="contenidor">
+      <h2 id="t-xarxes">Xarxes i comunitats</h2>
+      <div class="graella graella-3">
+        <div class="targeta">
+          <h3>Xarxes socials</h3>
+          <ul class="llista-docs">
+            {web.xarxes.map((x) => <li>{x.url ? <a href={x.url} rel="noopener">{x.nom}</a> : <>{x.nom} <Pendent /></>}</li>)}
+          </ul>
+        </div>
+        <div class="targeta">
+          <h3>Grups de WhatsApp</h3>
+          <p>Grups per a pacients, famílies i entitats. <Pendent text="llista de grups (la federació la facilitarà)" /></p>
+        </div>
+        <div class="targeta">
+          <h3>Butlletí</h3>
+          <p>Rep l'agenda i les campanyes al teu correu. <Pendent text="eina de butlletí per decidir" /></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Contacte -->
+  <section id="contacte" class="seccio seccio-suau" aria-labelledby="t-contacte">
+    <div class="contenidor dues-columnes">
+      <div>
+        <h2 id="t-contacte">Contacte</h2>
+        <p class="entradeta">Escriu-nos i et respondrem o et derivarem a la persona adequada.</p>
+        <ul class="llista-docs contacte" role="list">
+          {web.correus.map((c) => <li>{c}</li>)}
+          <li>Telèfon: {web.telefon}</li>
+        </ul>
+        <p class="ajuda">Web de prova: les adreces no són enllaços perquè ningú escrigui a la federació des d'aquí.</p>
+      </div>
+      <div class="targeta targeta-form">
+        <FormulariProva id="form-contacte" boto="Envia el missatge" missatge="Gràcies! Aquest formulari és de prova: no s'ha enviat cap missatge.">
+          <div class="camp">
+            <label for="contacte-nom">Nom</label>
+            <input id="contacte-nom" name="nom" type="text" autocomplete="name" required />
+          </div>
+          <div class="camp">
+            <label for="contacte-correu">Correu electrònic</label>
+            <input id="contacte-correu" name="correu" type="email" autocomplete="email" required />
+          </div>
+          <div class="camp">
+            <label for="contacte-missatge">Missatge</label>
+            <textarea id="contacte-missatge" name="missatge" required aria-describedby="contacte-ajuda"></textarea>
+            <p class="ajuda" id="contacte-ajuda">No hi escriguis dades mèdiques.</p>
+          </div>
+          <div class="camp-check">
+            <input id="contacte-privacitat" name="privacitat" type="checkbox" required />
+            <label for="contacte-privacitat">He llegit la <a href="/privacitat/">política de privacitat</a>.</label>
+          </div>
+        </FormulariProva>
+      </div>
+    </div>
+  </section>
+
+  <XatPreguntes />
+</Base>
+
+<script>
+  // Share a campaign: native share sheet on phones (WhatsApp, social networks), copy the link elsewhere
+  const ok = document.querySelector<HTMLElement>('.comparteix-ok');
+  document.querySelectorAll<HTMLButtonElement>('.comparteix').forEach((boto) => {
+    if (!navigator.share && !navigator.clipboard) return;
+    boto.hidden = false;
+    boto.addEventListener('click', async () => {
+      const url = `${location.origin}/#accio`;
+      const title = boto.dataset.titol ?? document.title;
+      try {
+        if (navigator.share) await navigator.share({ title, url });
+        else {
+          await navigator.clipboard.writeText(`${title}: ${url}`);
+          if (ok) ok.hidden = false;
+        }
+      } catch {
+        /* the visitor closed the share sheet */
+      }
+    });
+  });
+</script>
+
+<style>
+  .inici {
+    padding-block: clamp(2rem, 6vw, 4rem) 2.5rem;
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.6rem, 9vw, 5.6rem);
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    max-width: 14ch;
+  }
+  .missatge {
+    font-size: clamp(1.25rem, 2.6vw, 1.55rem);
+    color: var(--text-suau);
+    margin: 0 0 1.5rem;
+  }
+  .inici-crides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .temes-rapids {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 2rem;
+    font-weight: 700;
+  }
+  .temes-rapids ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .temes-rapids a {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 2px solid var(--turquesa-fosc);
+    border-radius: 999px;
+    color: var(--turquesa-fosc);
+    text-decoration: none;
+  }
+  .temes-rapids a:hover {
+    background: var(--turquesa-fosc);
+    color: #fff;
+  }
+
+  .xifres {
+    background: var(--nit);
+    color: #fff;
+  }
+  .xifres dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 1rem 1.5rem;
+    margin: 0 auto;
+    padding-block: 1.75rem;
+  }
+  .xifres div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .xifres dd {
+    margin: 0;
+    font-size: clamp(1.5rem, 5vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #9eeff4;
+  }
+
+  .dues-columnes {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 60rem) {
+    .dues-columnes {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: 3rem;
+    }
+  }
+  .llista-docs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .tema {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.75rem;
+    border-radius: var(--radi);
+    color: #fff;
+  }
+  .tema h3 {
+    color: #fff;
+    font-size: 1.6rem;
+  }
+  .tema p {
+    margin-top: 0;
+  }
+  .tema .boto {
+    margin-top: auto;
+  }
+  .tema :focus-visible {
+    outline-color: #fff;
+  }
+  .tema-turquesa {
+    background: var(--turquesa-fosc);
+  }
+  .tema-nit {
+    background: var(--nit);
+  }
+  .tema-blau {
+    background: var(--blau);
+  }
+
+  .taula-marc {
+    overflow-x: auto;
+    border: 2px solid var(--linia);
+    border-radius: var(--radi);
+  }
+  table {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--linia);
+  }
+  thead th {
+    background: var(--fons-suau);
+    color: var(--nit);
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  /* Narrow screens: each row becomes a card, so nobody has to scroll sideways */
+  @media (max-width: 47.99rem) {
+    .taula-marc {
+      overflow: visible;
+      border: 0;
+    }
+    table {
+      min-width: 0;
+    }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+    tbody tr {
+      margin-bottom: 1rem;
+      border: 2px solid var(--linia);
+      border-radius: var(--radi);
+      overflow: hidden;
+    }
+    tbody th {
+      background: var(--fons-suau);
+      color: var(--nit);
+    }
+    tbody td {
+      border-bottom: 0;
+      padding-block: 0.4rem;
+    }
+    tbody td::before {
+      content: attr(data-etiqueta) ': ';
+      font-weight: 700;
+    }
+    tbody tr > :last-child {
+      padding-bottom: 0.9rem;
+    }
+  }
+  .estat {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    background: #e6f6ec;
+    color: #0f3d20;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .nota-presencia {
+    margin-top: 1rem;
+    max-width: none;
+  }
+
+  .projectes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .projecte {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      'icona num'
+      'icona titol'
+      'icona pendent';
+    column-gap: 0.9rem;
+    align-items: center;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 2px solid var(--linia);
+    border-radius: var(--radi);
+    background: #fff;
+    color: var(--nit);
+    text-decoration: none;
+  }
+  .projecte:hover {
+    border-color: var(--turquesa-fosc);
+  }
+  .projecte :global(.icona) {
+    grid-area: icona;
+    color: var(--turquesa-fosc);
+  }
+  .projecte-num {
+    grid-area: num;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-suau);
+  }
+  .projecte-titol {
+    grid-area: titol;
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+  .projecte :global(.pendent) {
+    grid-area: pendent;
+    justify-self: start;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--text-suau);
+  }
+
+  .campanya {
+    display: flex;
+    flex-direction: column;
+  }
+  .campanya-accions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: auto;
+  }
+  .comparteix-ok {
+    margin-top: 1.25rem;
+  }
+
+  .seccio-fosca .targeta {
+    color: var(--text);
+  }
+  .seccio-fosca .targeta h3 {
+    color: var(--nit);
+  }
+  .seccio-fosca .targeta a {
+    color: var(--blau);
+  }
+  .seccio-fosca .targeta :focus-visible {
+    outline-color: var(--blau);
+  }
+  .maneres {
+    padding-left: 1.2rem;
+  }
+  .maneres li {
+    margin-bottom: 0.6rem;
+  }
+  .targeta-form {
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .agenda {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .agenda h4 {
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    color: var(--nit);
+  }
+  .agenda p {
+    margin: 0 0 0.5rem;
+  }
+  .agenda-data {
+    font-weight: 700;
+    color: var(--turquesa-fosc);
+  }
+  @media (min-width: 60rem) {
+    .sense-h2 {
+      margin-top: calc(clamp(1.8rem, 4.5vw, 2.6rem) * 1.15 + 1rem);
+    }
+  }
+  .contacte {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--nit);
+    margin-bottom: 1rem;
+  }
+</style>

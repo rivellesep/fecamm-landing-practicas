@@ -1,0 +1,122 @@
+---
+// Prototype of the chat module (briefing, section 6), as the "own FAQ module" option.
+// It has no text field: it cannot collect personal or medical data, and it needs no external service.
+// Answers come from the "preguntes" collection, editable in the CMS.
+import { getCollection, render } from 'astro:content';
+const preguntes = (await getCollection('preguntes')).sort((a, b) => a.data.ordre - b.data.ordre);
+const respostes = await Promise.all(preguntes.map(async (p) => ({ p, Content: (await render(p)).Content })));
+---
+
+<button class="xat-obre" type="button" aria-haspopup="dialog" aria-controls="xat" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+  Pregunta'ns
+</button>
+
+<dialog id="xat" class="xat" aria-labelledby="xat-titol">
+  <div class="xat-cap">
+    <h2 id="xat-titol">Preguntes freqüents</h2>
+    <button type="button" class="xat-tanca" aria-label="Tanca les preguntes freqüents">×</button>
+  </div>
+  <p class="xat-intro">Prototip del mòdul de preguntes. No té camp de text i no demana cap dada, tampoc dades mèdiques.</p>
+  {
+    respostes.map(({ p, Content }) => (
+      <details>
+        <summary>{p.data.pregunta}</summary>
+        <div class="xat-resposta">
+          <Content />
+        </div>
+      </details>
+    ))
+  }
+  <p class="xat-peu">No hi trobes la resposta? <a href="#contacte">Escriu-nos</a> i et derivarem a la persona adequada.</p>
+</dialog>
+
+<script>
+  const obre = document.querySelector<HTMLButtonElement>('.xat-obre');
+  const xat = document.getElementById('xat') as HTMLDialogElement | null;
+  if (obre && xat && typeof xat.showModal === 'function') {
+    obre.hidden = false;
+    obre.addEventListener('click', () => xat.showModal());
+    xat.querySelector('.xat-tanca')?.addEventListener('click', () => xat.close());
+    // Links inside the answers point to sections of the page: close the dialog first
+    xat.addEventListener('click', (e) => {
+      if (e.target === xat || (e.target as HTMLElement).closest('a[href^="#"]')) xat.close();
+    });
+  }
+</script>
+
+<style>
+  .xat-obre {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.7rem 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--turquesa-fosc);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+    cursor: pointer;
+  }
+  .xat-obre[hidden] {
+    display: none;
+  }
+  .xat {
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(40rem, calc(100vh - 2rem));
+    padding: 1.25rem 1.4rem;
+    border: 0;
+    border-radius: 1rem;
+    color: var(--text);
+  }
+  .xat::backdrop {
+    background: rgb(0 0 0 / 0.55);
+  }
+  .xat-cap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .xat h2 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+  .xat-tanca {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--nit);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--nit);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .xat-intro,
+  .xat-peu {
+    font-size: 0.98rem;
+    color: var(--text-suau);
+  }
+  .xat details {
+    border-top: 1px solid var(--linia);
+  }
+  .xat summary {
+    padding: 0.8rem 0;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .xat-resposta {
+    padding-bottom: 0.6rem;
+  }
+  .xat-resposta :global(p) {
+    margin: 0 0 0.5rem;
+  }
+</style>

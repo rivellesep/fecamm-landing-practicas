@@ -1,0 +1,188 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo-fecamm.jpg';
+import { MENU, NOM } from '../lib/web';
+---
+
+<header class="capcalera">
+  <div class="contenidor barra">
+    <a class="marca" href="/#inici">
+      <Image src={logo} alt="" width={160} height={49} loading="eager" class="logo" />
+      <span class="nom">{NOM}</span>
+    </a>
+
+    <div class="accions">
+      <a class="boto boto-petit boto-nit" href="/#participa">Fes-te soci/a</a>
+      <a class="boto boto-petit boto-turquesa" href="/#donacions">Dona</a>
+    </div>
+
+    <nav class="menu" aria-label="Principal">
+      <button class="menu-boto" type="button" aria-expanded="false" aria-controls="menu-llista" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg>
+        Menú
+      </button>
+      <ul id="menu-llista" role="list">
+        {MENU.map((m) => <li><a href={m.href}>{m.text}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Mobile menu: without JavaScript the list is always visible (the button stays hidden).
+  const boto = document.querySelector<HTMLButtonElement>('.menu-boto');
+  const llista = document.getElementById('menu-llista');
+  if (boto && llista) {
+    const mobil = window.matchMedia('(max-width: 59.99rem)');
+    const tanca = () => {
+      boto.setAttribute('aria-expanded', 'false');
+      llista.classList.remove('obert');
+    };
+    const aplica = () => {
+      boto.hidden = !mobil.matches;
+      if (!mobil.matches) tanca();
+    };
+    aplica();
+    mobil.addEventListener('change', aplica);
+    boto.addEventListener('click', () => {
+      const obert = boto.getAttribute('aria-expanded') === 'true';
+      boto.setAttribute('aria-expanded', String(!obert));
+      llista.classList.toggle('obert', !obert);
+    });
+    llista.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) tanca();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && boto.getAttribute('aria-expanded') === 'true') {
+        tanca();
+        boto.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .capcalera {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: #fff;
+    border-bottom: 3px solid var(--turquesa);
+  }
+  .barra {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'marca accions'
+      'menu menu';
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.6rem;
+  }
+  .marca {
+    grid-area: marca;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    color: var(--nit);
+    text-decoration: none;
+  }
+  .logo {
+    width: 124px;
+    height: auto;
+    flex: none;
+  }
+  .nom {
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .accions {
+    grid-area: accions;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .menu {
+    grid-area: menu;
+  }
+  .menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .menu a {
+    display: inline-block;
+    padding: 0.5rem 0.1rem;
+    color: var(--nit);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+  }
+  .menu a:hover {
+    border-bottom-color: var(--turquesa);
+  }
+  .menu-boto {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.4rem 0.9rem;
+    border: 2px solid var(--nit);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--nit);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .menu-boto[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 59.99rem) {
+    :global(.js) .menu ul {
+      display: none;
+    }
+    :global(.js) .menu ul.obert {
+      display: flex;
+      flex-direction: column;
+      padding-block: 0.5rem;
+    }
+    .menu a {
+      font-size: 1.15rem;
+      padding-block: 0.7rem;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    .barra {
+      grid-template-areas:
+        'marca marca'
+        'menu accions';
+    }
+    .logo {
+      width: 96px;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .barra {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas: 'marca menu accions';
+    }
+    .nom {
+      max-width: 15rem;
+      font-size: 1rem;
+    }
+    .menu ul {
+      justify-content: center;
+    }
+  }
+</style>

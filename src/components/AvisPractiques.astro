@@ -1,0 +1,29 @@
+---
+import { NOM, WEB_OFICIAL } from '../lib/web';
+---
+
+<aside class="avis" aria-label="Avís de web de prova">
+  <p class="contenidor">
+    <strong>Web de prova, no oficial.</strong> Exercici de formació. No és la web de la{' '}
+    <a href={WEB_OFICIAL} rel="noopener">{NOM}</a>. Les dades marcades com a [PENDENT] encara no estan confirmades.
+  </p>
+</aside>
+
+<style>
+  .avis {
+    background: #000;
+    color: #fff;
+    font-size: 0.95rem;
+  }
+  .avis p {
+    margin-block: 0;
+    max-width: none;
+    padding-block: 0.55rem;
+  }
+  .avis a {
+    color: #9eeff4;
+  }
+  .avis a:focus-visible {
+    outline-color: #9eeff4;
+  }
+</style>

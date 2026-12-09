@@ -1,0 +1,285 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/)
+#
+# Every collection mirrors a schema in src/content.config.ts. If you add, rename or remove
+# a field there, do the same here, or the CMS will save files that fail the build.
+# A failed build never replaces the live site: Cloudflare keeps the previous version.
+#
+# Labels are in Catalan for the federation's team, who would edit the site.
+# Invited collaborators (email) can edit content, but not this file.
+
+content:
+  - name: web
+    label: Dades generals de la web
+    type: file
+    path: src/data/web.json
+    format: json
+    fields:
+      - name: missatge
+        label: Missatge principal (sota el nom)
+        type: text
+        required: true
+      - name: video
+        label: Vídeo central
+        type: object
+        fields:
+          - name: youtubeId
+            label: Identificador del vídeo a YouTube
+            type: string
+            required: true
+            description: "El que hi ha després de watch?v= a l'enllaç. Feu servir un vídeo no llistat amb subtítols."
+          - name: titol
+            label: Títol del vídeo
+            type: string
+            required: true
+          - name: nota
+            label: Text sota el vídeo
+            type: text
+      - name: missio
+        label: Missió (Qui som)
+        type: text
+        required: true
+      - name: missioProvisional
+        label: La missió encara és provisional
+        type: boolean
+      - name: entitatsFederades
+        label: Nombre d'entitats federades
+        type: string
+        description: Deixeu-ho buit mentre no estigui confirmat. La web mostrarà [PENDENT].
+      - name: quota
+        label: Quota de soci/a
+        type: string
+        description: Buit = [PENDENT]. Només quan Tresoreria la confirmi.
+      - name: bizum
+        label: Codi Bizum
+        type: string
+        description: Buit = [PENDENT]. Només quan Tresoreria el confirmi.
+      - name: iban
+        label: IBAN
+        type: string
+        description: Buit = [PENDENT]. Només quan Tresoreria el confirmi.
+      - name: correus
+        label: Correus de contacte
+        type: string
+        list: true
+      - name: telefon
+        label: Telèfon
+        type: string
+      - name: xarxes
+        label: Xarxes socials
+        type: object
+        list: true
+        fields:
+          - name: nom
+            label: Xarxa
+            type: string
+          - name: url
+            label: Enllaç
+            type: string
+            description: Buit = [PENDENT].
+      - name: patient73
+        label: Enllaç a la web de Patient73
+        type: string
+
+  - name: temes
+    label: Temes forts
+    type: collection
+    path: src/content/temes
+    format: yaml-frontmatter
+    view:
+      fields: [titol, ordre]
+      primary: titol
+      sort: [ordre]
+    fields:
+      - { name: titol, label: Títol, type: string, required: true }
+      - name: resum
+        label: Text
+        type: text
+        required: true
+        options: { maxlength: 220 }
+      - { name: ordre, label: Ordre, type: number, required: true }
+      - name: color
+        label: Color del bloc
+        type: select
+        required: true
+        options:
+          values:
+            - { name: turquesa, label: Turquesa }
+            - { name: nit, label: Blau fosc }
+            - { name: blau, label: Blau }
+      - { name: crida, label: Text del botó, type: string, required: true }
+      - { name: enllac, label: Enllaç del botó, type: string, required: true }
+      - { name: titolPerValidar, label: Títol per validar, type: boolean }
+
+  - name: projectes
+    label: Els 20 projectes
+    type: collection
+    path: src/content/projectes
+    format: yaml-frontmatter
+    view:
+      fields: [numero, titol, pendent]
+      primary: titol
+      sort: [numero]
+    fields:
+      - { name: numero, label: Número, type: number, required: true }
+      - { name: titol, label: Títol, type: string, required: true }
+      - name: icona
+        label: Icona
+        type: select
+        required: true
+        options:
+          values:
+            - { name: dona, label: Dona }
+            - { name: cor, label: Cor }
+            - { name: persones, label: Persones }
+            - { name: joc, label: Videojoc }
+            - { name: llibre, label: Llibre }
+            - { name: camera, label: Càmera }
+            - { name: dades, label: Dades }
+            - { name: estrella, label: Estrella }
+      - name: resum
+        label: Resum (targeta)
+        type: text
+        required: true
+        options: { maxlength: 200 }
+      - { name: pendent, label: Fitxa pendent de validar, type: boolean }
+      - { name: font, label: Font del text, type: string }
+      - name: body
+        label: Text de la fitxa
+        type: rich-text
+        options: { format: markdown, media: false }
+
+  - name: campanyes
+    label: Acció (campanyes)
+    type: collection
+    path: src/content/campanyes
+    format: yaml-frontmatter
+    view:
+      fields: [titol, activa, ordre]
+      primary: titol
+      sort: [ordre]
+    fields:
+      - { name: titol, label: Títol, type: string, required: true }
+      - name: resum
+        label: Text
+        type: text
+        required: true
+        options: { maxlength: 220 }
+      - { name: activa, label: Campanya activa (es mostra a la web), type: boolean, default: true }
+      - { name: ordre, label: Ordre, type: number, required: true }
+      - { name: enllac, label: Enllaç (opcional), type: string }
+      - { name: textEnllac, label: Text de l'enllaç, type: string }
+      - { name: pendent, label: Text o materials pendents, type: boolean }
+
+  - name: agenda
+    label: Actualitat i agenda
+    type: collection
+    path: src/content/agenda
+    format: yaml-frontmatter
+    view:
+      fields: [titol, tipus, data]
+      primary: titol
+      sort: [data]
+      default: { sort: data, order: desc }
+    fields:
+      - { name: titol, label: Títol, type: string, required: true }
+      - name: tipus
+        label: Tipus
+        type: select
+        required: true
+        options:
+          values:
+            - { name: activitat, label: Activitat }
+            - { name: noticia, label: Notícia }
+      - name: data
+        label: Data
+        type: date
+        description: Deixeu-la buida si encara no està confirmada.
+        options: { format: yyyy-MM-dd }
+      - { name: lloc, label: Lloc, type: string }
+      - name: resum
+        label: Text
+        type: text
+        required: true
+        options: { maxlength: 240 }
+      - { name: font, label: Enllaç (notícia o més informació), type: string }
+      - { name: textFont, label: Text de l'enllaç, type: string }
+      - { name: oculta, label: Amagar a la web, type: boolean }
+
+  - name: presencia
+    label: Presència institucional
+    type: collection
+    path: src/content/presencia
+    format: yaml-frontmatter
+    view:
+      fields: [institucio, estat, data]
+      primary: institucio
+    fields:
+      - { name: institucio, label: Institució o lloc, type: string, required: true }
+      - { name: activitat, label: Activitat, type: text, required: true }
+      - name: data
+        label: Data de l'acte
+        type: date
+        options: { format: yyyy-MM-dd }
+      - name: estat
+        label: Estat
+        type: select
+        required: true
+        description: "Només es publiquen els actes «Fet». Canvieu-lo a «Fet» quan tingueu la data, l'acte i la font."
+        options:
+          values:
+            - { name: fet, label: Fet (es publica) }
+            - { name: previst, label: Previst (no es publica) }
+            - { name: verificar, label: Indicat de paraula, per verificar (no es publica) }
+      - { name: font, label: Font, type: string, required: true }
+      - { name: enllacFont, label: Enllaç de la font, type: string }
+
+  - name: preguntes
+    label: Preguntes freqüents
+    type: collection
+    path: src/content/preguntes
+    format: yaml-frontmatter
+    view:
+      fields: [pregunta, ordre]
+      primary: pregunta
+      sort: [ordre]
+    fields:
+      - { name: pregunta, label: Pregunta, type: string, required: true }
+      - { name: ordre, label: Ordre, type: number, required: true }
+      - name: body
+        label: Resposta
+        type: rich-text
+        required: true
+        options: { format: markdown, media: false }
+
+  - name: legal
+    label: Textos legals
+    type: collection
+    path: src/content/legal
+    format: yaml-frontmatter
+    view:
+      fields: [titol]
+      primary: titol
+    # The file name is the page URL: the team can edit these pages but not create or delete them
+    operations:
+      create: false
+      delete: false
+      rename: false
+    fields:
+      - { name: titol, label: Títol, type: string, required: true }
+      - { name: intro, label: Entradeta, type: text, required: true }
+      - name: body
+        label: Text
+        type: rich-text
+        required: true
+        options: { format: markdown, media: false }
+
+settings:
+  # Keep the default app identity: the repository is public, so commits must not carry
+  # the editors' email addresses.
+  commit:
+    identity: app
+    templates:
+      create: 'Crear {path} (Pages CMS)'
+      update: 'Actualitzar {path} (Pages CMS)'
+      delete: 'Esborrar {path} (Pages CMS)'
+      rename: 'Reanomenar {oldPath} a {newPath} (Pages CMS)'

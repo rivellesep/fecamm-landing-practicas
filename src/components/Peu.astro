@@ -1,0 +1,84 @@
+---
+import Pendent from './Pendent.astro';
+import { NOM, SIGLA, LEMA, web } from '../lib/web';
+const any = new Date().getFullYear();
+---
+
+<footer class="peu">
+  <div class="contenidor graella">
+    <div>
+      <p class="peu-nom">{NOM}</p>
+      <p>{SIGLA} · {LEMA}</p>
+      <p>
+        Web de la plataforma Patient73:{' '}
+        {web.patient73 ? <a href={web.patient73}>Patient73</a> : <Pendent text="enllaç per confirmar" />}
+      </p>
+    </div>
+    <nav aria-label="Textos legals">
+      <ul role="list">
+        <li><a href="/avis-legal/">Avís legal</a></li>
+        <li><a href="/privacitat/">Privacitat</a></li>
+        <li><a href="/cookies/">Galetes</a></li>
+        <li><a href="/accessibilitat/">Accessibilitat</a></li>
+      </ul>
+    </nav>
+    <div>
+      <p class="peu-titol">Xarxes</p>
+      <ul role="list">
+        {
+          web.xarxes.map((x) => (
+            <li>{x.url ? <a href={x.url} rel="noopener">{x.nom}</a> : <>{x.nom}: <Pendent /></>}</li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <p class="contenidor legal">© {any} · Web de prova feta com a exercici de formació. No és la web oficial de la {NOM}.</p>
+</footer>
+
+<style>
+  .peu {
+    margin-top: 4rem;
+    background: var(--nit);
+    color: #fff;
+    padding-block: 2.5rem 1.5rem;
+  }
+  .graella {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 48rem) {
+    .graella {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+  .peu p {
+    margin: 0 0 0.6rem;
+  }
+  .peu-nom {
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .peu-titol {
+    font-weight: 700;
+  }
+  .peu ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .peu a {
+    color: #fff;
+  }
+  .peu a:focus-visible {
+    outline-color: #fff;
+  }
+  .legal {
+    margin-top: 2rem !important;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.35);
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icona from '../../components/Icona.astro';
+import Pendent from '../../components/Pendent.astro';
+
+export async function getStaticPaths() {
+  const projectes = await getCollection('projectes');
+  return projectes.map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+
+const { p } = Astro.props;
+const { Content } = await render(p);
+---
+
+<Base title={p.data.titol} description={`Fitxa del projecte ${p.data.numero} de la federació: ${p.data.titol}. Web de prova, no oficial.`}>
+  <article class="seccio">
+    <div class="contenidor prosa">
+      <p><a href="/#projectes">← Els 20 projectes</a></p>
+      <p class="etiqueta">Projecte {p.data.numero} de 20</p>
+      <h1 class="fitxa-titol"><Icona nom={p.data.icona} /> {p.data.titol}</h1>
+      {p.data.pendent && <p><Pendent text="títol i text de la fitxa" /></p>}
+      <p class="entradeta">{p.data.resum}</p>
+      <Content />
+      {p.data.font && <p class="ajuda">Font: {p.data.font}.</p>}
+      <div class="crides">
+        <a class="boto boto-turquesa" href="/#donacions">Dona a aquest projecte</a>
+        <a class="boto boto-vora" href="/#contacte">Vull col·laborar</a>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .fitxa-titol {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    margin: 0 0 1rem;
+  }
+  .fitxa-titol :global(.icona) {
+    color: var(--turquesa-fosc);
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+  }
+  .crides {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '../styles/global.css';
+import AvisPractiques from '../components/AvisPractiques.astro';
+import Capcalera from '../components/Capcalera.astro';
+import Peu from '../components/Peu.astro';
+import AvisGaletes from '../components/AvisGaletes.astro';
+import { NOM, SIGLA, DESCRIPCIO, LEMA, WEB_OFICIAL, web } from '../lib/web';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = DESCRIPCIO } = Astro.props;
+const fullTitle = title ? `${title} · ${NOM} (web de prova)` : `${NOM} (${SIGLA}) · web de prova`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Structured data, only with facts that are also visible on the page (briefing, section 7).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NGO',
+  name: NOM,
+  alternateName: SIGLA,
+  slogan: LEMA,
+  description: 'Federació que representa les persones amb malalties minoritàries a Catalunya. Més de 11.500 malalties minoritàries.',
+  url: WEB_OFICIAL,
+  email: web.correus[1],
+  telephone: `+34 ${web.telefon}`,
+  areaServed: 'Catalunya',
+};
+---
+
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <!-- Practice site: never indexed. public/_headers sends the same rule as X-Robots-Tag -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#13275c" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ca_ES" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="salta" href="#contingut">Salta al contingut</a>
+    <AvisPractiques />
+    <Capcalera />
+    <main id="contingut" tabindex="-1">
+      <slot />
+    </main>
+    <Peu />
+    <AvisGaletes />
+  </body>
+</html>

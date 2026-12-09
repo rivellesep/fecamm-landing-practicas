@@ -1,0 +1,24 @@
+---
+// Visible marker for data the briefing marks as PENDENT. Never replace it with an invented value.
+interface Props {
+  text?: string;
+}
+const { text } = Astro.props;
+---
+
+<span class="pendent"><span aria-hidden="true">[</span>PENDENT<span aria-hidden="true">]</span>{text && <span class="pendent-text"> {text}</span>}</span>
+
+<style>
+  .pendent {
+    display: inline-block;
+    padding: 0.05em 0.45em;
+    border: 2px dashed currentColor;
+    border-radius: 0.4em;
+    font-weight: 700;
+    font-size: 0.9em;
+    line-height: 1.4;
+  }
+  .pendent-text {
+    font-weight: 400;
+  }
+</style>

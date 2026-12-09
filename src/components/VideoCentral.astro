@@ -1,0 +1,119 @@
+---
+// Central video (briefing, section 1): big, with a cover and a play button, subtitles, no automatic sound.
+// Nothing loads from YouTube until the visitor presses play (privacy and performance).
+// Without JavaScript the cover is a plain link to the video on YouTube.
+import { web } from '../lib/web';
+const { youtubeId, titol, nota } = web.video;
+const url = `https://www.youtube.com/watch?v=${youtubeId}`;
+const embed = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&cc_load_policy=1&cc_lang_pref=ca&hl=ca&rel=0`;
+---
+
+<figure class="video">
+  <div class="video-marc" data-embed={embed} data-titol={titol}>
+    <a class="video-portada" href={url} rel="noopener">
+      <span class="video-play" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="40" height="40" focusable="false"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+      </span>
+      <span class="video-text">
+        <span class="video-etiqueta">Reprodueix el vídeo</span>
+        <span class="video-titol">{titol}</span>
+      </span>
+    </a>
+  </div>
+  <figcaption>{nota} El vídeo no comença sol: només es reprodueix si hi fas clic, amb subtítols si el vídeo en té.</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.video-marc').forEach((marc) => {
+    const portada = marc.querySelector<HTMLAnchorElement>('.video-portada');
+    portada?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const iframe = document.createElement('iframe');
+      iframe.src = marc.dataset.embed!;
+      iframe.title = marc.dataset.titol!;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      portada.replaceWith(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .video {
+    margin: 0;
+  }
+  .video-marc {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    background: var(--nit);
+    box-shadow: 0 18px 50px rgb(19 39 92 / 0.25);
+  }
+  .video-marc :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .video-portada {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    background:
+      radial-gradient(circle at 18% 22%, rgb(25 182 193 / 0.9), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgb(63 123 224 / 0.85), transparent 50%),
+      var(--nit);
+  }
+  .video-play {
+    display: grid;
+    place-items: center;
+    width: clamp(4.5rem, 12vw, 6.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--nit);
+    transition: transform 0.2s;
+  }
+  .video-portada:hover .video-play,
+  .video-portada:focus-visible .video-play {
+    transform: scale(1.08);
+  }
+  .video-portada:focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: -8px;
+  }
+  .video-text {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .video-etiqueta {
+    font-size: clamp(1.15rem, 3vw, 1.6rem);
+    font-weight: 700;
+  }
+  .video-titol {
+    font-size: 1rem;
+    max-width: 36rem;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.98rem;
+    color: var(--text-suau);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .video-play {
+      transition: none;
+    }
+  }
+</style>

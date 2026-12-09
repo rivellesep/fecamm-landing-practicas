@@ -1,0 +1,49 @@
+---
+// Cookie notice. The site sets no cookies, so the notice only informs: there is nothing to accept.
+// It stays hidden without JavaScript (and the cookie page explains the same in the footer).
+---
+
+<div class="galetes" id="avis-galetes" role="region" aria-label="Avís de galetes" hidden>
+  <p>
+    Aquesta web no fa servir galetes ni analítica de seguiment. <a href="/cookies/">Més informació</a>
+  </p>
+  <button type="button" class="boto boto-petit boto-nit" id="tanca-galetes">D'acord</button>
+</div>
+
+<script>
+  const avis = document.getElementById('avis-galetes');
+  const clau = 'fecamm-practiques-avis-galetes';
+  if (avis && localStorage.getItem(clau) !== 'vist') {
+    avis.hidden = false;
+    document.getElementById('tanca-galetes')?.addEventListener('click', () => {
+      localStorage.setItem(clau, 'vist');
+      avis.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .galetes {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem 0.75rem;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    max-width: 40rem;
+    padding: 0.9rem 1.1rem;
+    background: #fff;
+    color: var(--text);
+    border: 2px solid var(--nit);
+    border-radius: 0.9rem;
+    box-shadow: 0 8px 30px rgb(0 0 0 / 0.18);
+  }
+  .galetes[hidden] {
+    display: none;
+  }
+  .galetes p {
+    margin: 0;
+    flex: 1 1 16rem;
+  }
+</style>

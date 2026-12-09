@@ -1,0 +1,22 @@
+{
+  "missatge": "Més de 11.500 malalties minoritàries. Connectem pacients, famílies, entitats i recerca perquè ningú no s'hi enfronti sol.",
+  "video": {
+    "youtubeId": "-VZ6igQdBCE",
+    "titol": "Vídeo de prova: lliurament dels premis Game Jam 2024 (Ajuntament de Barcelona)",
+    "nota": "Vídeo de prova. El vídeo final de la federació (FECAMM_spot_V1) encara no està allotjat ni autoritzat per publicar-lo."
+  },
+  "missio": "Connectem les persones que conviuen amb una malaltia minoritària, les seves famílies i les entitats que les representen, i impulsem solucions perquè siguin escoltades.",
+  "missioProvisional": true,
+  "entitatsFederades": "",
+  "quota": "",
+  "bizum": "",
+  "iban": "",
+  "correus": ["presidencia@fecamm.org", "info@fecamm.org", "secretaria@fecamm.org", "tresoreria@fecamm.org"],
+  "telefon": "93 311 06 15",
+  "xarxes": [
+    { "nom": "LinkedIn", "url": "" },
+    { "nom": "Instagram", "url": "" },
+    { "nom": "YouTube", "url": "" }
+  ],
+  "patient73": ""
+}
