@@ -1,18 +1,18 @@
 {
-  "data": "2026-12-09T09:45:09.306Z",
-  "base": "http://localhost:4329",
+  "data": "2026-12-09T09:47:49.716Z",
+  "base": "https://fecamm-landing-practicas.enric-albert-federg.workers.dev",
   "lighthouse": [
     {
       "preset": "mobil",
       "nom": "inici",
       "path": "/",
       "accessibilitat": 100,
-      "rendiment": 99,
+      "rendiment": 100,
       "bonesPractiques": 100,
       "seo": 69,
-      "LCP": "0.6 s",
-      "CLS": "0.026",
-      "TBT": "100 ms",
+      "LCP": "1.1 s",
+      "CLS": "0.003",
+      "TBT": "0 ms",
       "a11yFallides": [],
       "seoFallides": [
         "is-crawlable"
@@ -26,7 +26,7 @@
       "rendiment": 100,
       "bonesPractiques": 100,
       "seo": 69,
-      "LCP": "0.6 s",
+      "LCP": "0.8 s",
       "CLS": "0",
       "TBT": "0 ms",
       "a11yFallides": [],
@@ -42,9 +42,9 @@
       "rendiment": 100,
       "bonesPractiques": 100,
       "seo": 69,
-      "LCP": "0.6 s",
+      "LCP": "0.8 s",
       "CLS": "0",
-      "TBT": "0 ms",
+      "TBT": "30 ms",
       "a11yFallides": [],
       "seoFallides": [
         "is-crawlable"
@@ -58,7 +58,7 @@
       "rendiment": 100,
       "bonesPractiques": 100,
       "seo": 69,
-      "LCP": "0.2 s",
+      "LCP": "0.3 s",
       "CLS": "0.028",
       "TBT": "0 ms",
       "a11yFallides": [],
@@ -74,7 +74,7 @@
       "rendiment": 100,
       "bonesPractiques": 100,
       "seo": 69,
-      "LCP": "0.2 s",
+      "LCP": "0.3 s",
       "CLS": "0",
       "TBT": "0 ms",
       "a11yFallides": [],
